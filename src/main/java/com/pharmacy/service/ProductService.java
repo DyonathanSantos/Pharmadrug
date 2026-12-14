@@ -7,6 +7,7 @@ package com.pharmacy.service;
 
 // Representa os dados de um produto
 import com.pharmacy.model.Product;
+import com.pharmacy.model.Category;
 
 // Permite acessar o banco de dados por meio do repositório
 import com.pharmacy.repository.ProductRepository;
@@ -68,8 +69,7 @@ public class ProductService {
         }
 
         // Verifica se a categoria foi preenchida
-        if (product.getCategory() == null
-                || product.getCategory().isBlank()) {
+        if (product.getCategory() == null) {
             throw new IllegalArgumentException(
                     "A categoria é obrigatória."
             );
@@ -129,8 +129,7 @@ public class ProductService {
         }
 
         // Verifica se a categoria foi preenchida
-        if (product.getCategory() == null
-                || product.getCategory().isBlank()) {
+        if (product.getCategory() == null) {
             throw new IllegalArgumentException(
                     "A categoria é obrigatória."
             );

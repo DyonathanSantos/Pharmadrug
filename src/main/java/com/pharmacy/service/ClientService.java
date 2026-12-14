@@ -99,11 +99,27 @@ public class ClientService {
         clientRepository.updateProfile(client);
     }
 
-    public void updateRole(Integer clientId, Role cargo) {
+    public java.util.List<Client> findAllClients(Client actor) {
+        requireAdmin(actor);
+        return clientRepository.findAll();
+    }
+
+    public void updateRole(Client actor, Integer clientId, Role cargo) {
+        requireAdmin(actor);
         if (clientId == null || cargo == null) {
             throw new IllegalArgumentException("Cliente ou cargo inválido.");
         }
+        if (actor.getId().equals(clientId)) {
+            throw new IllegalArgumentException(
+                    "Você não pode alterar o próprio nível de acesso.");
+        }
         clientRepository.updateRole(clientId, cargo);
+    }
+
+    private void requireAdmin(Client actor) {
+        if (actor == null || actor.getCargo() != Role.ADMIN) {
+            throw new SecurityException("Apenas administradores podem realizar esta ação.");
+        }
     }
 
     private String normalizeEmail(String email) {

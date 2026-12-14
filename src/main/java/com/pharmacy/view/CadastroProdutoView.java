@@ -1,138 +1,179 @@
-/*
- * ORIGEM / CONTRIBUIÇÃO: PHARMADRUG — tela de cadastro de produtos. Arquivo originado do projeto Pharmadrug e integrado ao projeto principal.
- * Observação: este comentário registra a procedência do código integrado; não identifica autoria individual.
- */
-
 package com.pharmacy.view;
 
-// Importa a classe de produto
+import com.pharmacy.model.Category;
 import com.pharmacy.model.Product;
-
-// Importa o serviço de produtos
+import com.pharmacy.security.SessaoUsuario;
 import com.pharmacy.service.ProductService;
-
-// Importa os componentes do Vaadin
+import com.pharmacy.view.components.AppHeader;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
-// Para trabalhar com preços decimais
 import java.math.BigDecimal;
 
-// Define o endereço da página
-@PageTitle("Cadastro de Produtos")
+@PageTitle("Cadastrar produto | Pharmacy")
 @Route("cadastro-produto")
-public class CadastroProdutoView extends VerticalLayout {
+public class CadastroProdutoView extends Div implements BeforeEnterObserver {
 
-    // Serviço responsável por cadastrar produtos
     private final ProductService productService;
 
-    // Campos do formulário
     private final TextField nome = new TextField("Nome do produto");
     private final TextArea descricao = new TextArea("Descrição");
-    private final NumberField preco = new NumberField("Preço");
-    private final TextField categoria = new TextField("Categoria");
+    private final NumberField preco = new NumberField("Preço (R$)");
+    private final Select<Category> categoria = new Select<>();
     private final NumberField estoque = new NumberField("Estoque");
+    private final TextField imagem = new TextField("Imagem (URL)");
 
-    // Construtor da tela
     public CadastroProdutoView(ProductService productService) {
         this.productService = productService;
 
-        // Título da página
-        H2 titulo = new H2("Cadastrar Produto");
+        addClassName("ph-page");
 
-        // Configura os campos obrigatórios
+        configurarCampos();
+
+        Div container = new Div(criarPainel());
+        container.addClassName("ph-container");
+
+        add(new AppHeader(), container);
+    }
+
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        if (!SessaoUsuario.estaLogado()) {
+            event.forwardTo(LoginView.class);
+        } else if (!SessaoUsuario.isAdmin()) {
+            event.forwardTo(CatalogoView.class);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Construção da tela
+    // ------------------------------------------------------------------
+
+    private void configurarCampos() {
+        nome.setPlaceholder("Ex.: Vitamina C");
+        descricao.setPlaceholder("Descrição do produto");
+        imagem.setPlaceholder("https://...");
+
+        categoria.setLabel("Categoria");
+        categoria.setItems(Category.values());
+        categoria.setItemLabelGenerator(Category::getLabel);
+        categoria.setPlaceholder("Selecione uma categoria");
+
+        preco.setMin(0);
+        preco.setStep(0.01);
+
+        estoque.setMin(0);
+        estoque.setStep(1);
+
         nome.setRequiredIndicatorVisible(true);
         descricao.setRequiredIndicatorVisible(true);
         preco.setRequiredIndicatorVisible(true);
         categoria.setRequiredIndicatorVisible(true);
         estoque.setRequiredIndicatorVisible(true);
-
-        // Define os exemplos e as configurações dos campos
-        nome.setPlaceholder("Ex.: Dipirona");
-        descricao.setPlaceholder("Descreva o produto");
-        preco.setMin(0);
-        preco.setStep(0.01);
-        estoque.setMin(0);
-        estoque.setStep(1);
-
-        // Botão para salvar o produto
-        Button salvar = new Button("Salvar produto", evento -> salvarProduto());
-
-        // Botão para abrir o catálogo
-        Button verCatalogo = new Button("Ver catálogo", evento -> {
-            getUI().ifPresent(ui -> ui.navigate("catalogo"));
-        });
-
-        // Organiza os componentes na tela
-        add(titulo, nome, descricao, preco, categoria, estoque,
-                salvar, verCatalogo);
-
-        // Define a largura da tela
-        setWidth("500px");
-        setMaxWidth("100%");
     }
 
-    // Método que cadastra o produto
+    private Component criarPainel() {
+        Paragraph introducao = new Paragraph(
+                "Preencha as informações para adicionar um produto ao catálogo."
+        );
+
+        Div campos = new Div(nome, descricao, preco, categoria, estoque, imagem);
+        campos.addClassName("form-fields");
+
+        Div painel = new Div(
+                new H1("Cadastrar produto"),
+                introducao,
+                campos,
+                criarAcoes()
+        );
+        painel.addClassName("form-panel");
+
+        return painel;
+    }
+
+    private Component criarAcoes() {
+        Button salvar = new Button("Salvar produto", e -> salvarProduto());
+        salvar.addClassName("ph-primary-button");
+
+        Button voltar = new Button(
+                "Voltar ao catálogo",
+                e -> getUI().ifPresent(ui -> ui.navigate("catalogo"))
+        );
+        voltar.addClassName("ph-secondary-button");
+
+        Div acoes = new Div(salvar, voltar);
+        acoes.addClassName("form-actions");
+
+        return acoes;
+    }
+
+    // ------------------------------------------------------------------
+    // Ações
+    // ------------------------------------------------------------------
+
     private void salvarProduto() {
-
-        // Verifica se os campos foram preenchidos
-        if (nome.isEmpty()
-                || descricao.isEmpty()
-                || categoria.isEmpty()
-                || preco.getValue() == null
-                || estoque.getValue() == null) {
-
-            Notification.show("Preencha todos os campos!");
+        if (camposObrigatoriosVazios()) {
+            Notification.show("Preencha todos os campos obrigatórios.");
             return;
         }
 
-        // Verifica se os valores são válidos
-        if (preco.getValue() < 0
-                || estoque.getValue() < 0
-                || estoque.getValue() % 1 != 0) {
-
-            Notification.show(
-                    "O preço deve ser positivo e o estoque deve ser um número inteiro."
-            );
+        if (valoresInvalidos()) {
+            Notification.show("Informe preço e estoque válidos.");
             return;
         }
 
         try {
-            // Cria um objeto com os dados informados
-            Product produto = new Product(
-                    nome.getValue(),
-                    descricao.getValue(),
+            Product product = new Product(
+                    nome.getValue().trim(),
+                    descricao.getValue().trim(),
                     BigDecimal.valueOf(preco.getValue()),
                     categoria.getValue(),
                     estoque.getValue().intValue(),
-                    null
+                    imagem.getValue().isBlank() ? null : imagem.getValue().trim()
             );
 
-            // Envia o produto para ser salvo no banco de dados
-            productService.register(produto);
+            productService.register(product);
 
-            // Mostra uma mensagem de sucesso
             Notification.show("Produto cadastrado com sucesso!");
+            limparCampos();
 
-            // Limpa os campos após salvar
-            nome.clear();
-            descricao.clear();
-            preco.clear();
-            categoria.clear();
-            estoque.clear();
-
-        } catch (Exception erro) {
-
-            // Mostra uma mensagem caso ocorra um erro
-            Notification.show("Erro ao cadastrar o produto.");
-            erro.printStackTrace();
+        } catch (Exception e) {
+            Notification.show("Não foi possível cadastrar o produto: " + e.getMessage());
         }
+    }
+
+    private boolean camposObrigatoriosVazios() {
+        return nome.isEmpty()
+                || descricao.isEmpty()
+                || categoria.getValue() == null
+                || preco.getValue() == null
+                || estoque.getValue() == null;
+    }
+
+    private boolean valoresInvalidos() {
+        return preco.getValue() < 0
+                || estoque.getValue() < 0
+                || estoque.getValue() % 1 != 0;
+    }
+
+    private void limparCampos() {
+        nome.clear();
+        descricao.clear();
+        preco.clear();
+        categoria.clear();
+        estoque.clear();
+        imagem.clear();
     }
 }

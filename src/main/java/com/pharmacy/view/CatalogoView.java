@@ -1,101 +1,67 @@
-/*
- * ORIGEM / CONTRIBUIÇÃO: PHARMADRUG — tela de catálogo/listagem e edição de produtos. Arquivo originado do projeto Pharmadrug e adaptado para a sessão de usuário do Projeto LPR.
- * Observação: este comentário registra a procedência do código integrado; não identifica autoria individual.
- */
-
 package com.pharmacy.view;
 
-// Importa a classe de produto
+import com.pharmacy.model.Category;
 import com.pharmacy.model.Product;
-
-// Importa o serviço de produtos
-import com.pharmacy.service.ProductService;
 import com.pharmacy.security.SessaoUsuario;
-
-// Importa componentes do Vaadin
+import com.pharmacy.service.CarrinhoService;
+import com.pharmacy.service.ProductService;
+import com.pharmacy.util.Moeda;
+import com.pharmacy.view.components.AppHeader;
+import com.pharmacy.view.components.EditarProdutoDialog;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.textfield.NumberField;
-import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
-// Para trabalhar com preços decimais
-import java.math.BigDecimal;
-
-// Define o endereço da página
-@PageTitle("Catálogo de Produtos")
+@PageTitle("Catálogo | Pharmacy")
 @Route("catalogo")
-public class CatalogoView extends VerticalLayout implements BeforeEnterObserver {
+public class CatalogoView extends Div implements BeforeEnterObserver {
 
-    // Serviço responsável pelos produtos
+    private static final String IMAGEM_BANNER = "images/banner.avif";
+
     private final ProductService productService;
 
-    // Tabela de produtos
-    private final Grid<Product> tabelaProdutos =
-            new Grid<>(Product.class, false);
+    private final Div cards = new Div();
+    private final Div categoryNavigation = new Div();
+    private final TextField busca = new TextField();
 
-    // Construtor da tela
+    private Category categoriaSelecionada = null;
+
     public CatalogoView(ProductService productService) {
         this.productService = productService;
 
-        // Título da página
-        H2 titulo = new H2("Catálogo de Produtos");
+        addClassName("ph-page");
 
-        Button perfil = new Button("Meu perfil",
-                evento -> getUI().ifPresent(ui -> ui.navigate("perfil")));
-        Button sair = new Button("Sair",
-                evento -> SessaoUsuario.logout());
+        cards.addClassName("product-grid");
+        categoryNavigation.addClassName("category-navigation");
 
-        // Botão para cadastrar um produto
-        Button cadastrarProduto = new Button(
-                "Cadastrar produto",
-                evento -> getUI().ifPresent(
-                        ui -> ui.navigate("cadastro-produto")
-                )
+        Div container = new Div(
+                criarBanner(),
+                criarDestaques(),
+                criarTituloCatalogo(),
+                criarBarraDeFerramentas(),
+                cards
         );
+        container.addClassName("ph-container");
 
-        cadastrarProduto.setVisible(SessaoUsuario.isAdmin());
+        add(new AppHeader(), container);
 
-        // Cria as colunas da tabela
-        tabelaProdutos.addColumn(Product::getId).setHeader("ID");
-        tabelaProdutos.addColumn(Product::getName).setHeader("Nome");
-        tabelaProdutos.addColumn(Product::getDescription).setHeader("Descrição");
-        tabelaProdutos.addColumn(Product::getPrice).setHeader("Preço");
-        tabelaProdutos.addColumn(Product::getCategory).setHeader("Categoria");
-        tabelaProdutos.addColumn(Product::getStock).setHeader("Estoque");
-
-        // Cria uma coluna com o botão Editar
-        tabelaProdutos.addComponentColumn(produto -> {
-            Button editar = new Button("Editar");
-            editar.setVisible(SessaoUsuario.isAdmin());
-
-            // Abre a janela de edição do produto selecionado
-            editar.addClickListener(evento -> abrirEdicao(produto));
-
-            return editar;
-        }).setHeader("Ações");
-
-        // Configura a tabela
-        tabelaProdutos.setWidthFull();
-
-        // Adiciona os componentes à tela
-        add(titulo, perfil, sair, cadastrarProduto, tabelaProdutos);
-
-        // Carrega os produtos do banco
+        montarNavegacaoCategorias();
         atualizarCatalogo();
-
-        setWidthFull();
     }
-
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
@@ -104,101 +70,271 @@ public class CatalogoView extends VerticalLayout implements BeforeEnterObserver 
         }
     }
 
-    // Atualiza a tabela com os dados do banco
-    private void atualizarCatalogo() {
-        tabelaProdutos.setItems(productService.findAll());
-    }
+    // ------------------------------------------------------------------
+    // Construção da tela
+    // ------------------------------------------------------------------
 
-    // Abre uma janela para editar um produto
-    private void abrirEdicao(Product produto) {
+    private Component criarBanner() {
 
-        // Cria a janela de edição
-        Dialog dialog = new Dialog();
-        dialog.setHeaderTitle("Editar produto");
+        Span selo = new Span("Cuidado que chega até você");
+        selo.addClassName("ph-badge");
 
-        // Cria os campos com os dados atuais do produto
-        TextField nome = new TextField("Nome");
-        nome.setValue(produto.getName());
+        H1 titulo = new H1("Sua saúde, com mais leveza.");
 
-        TextArea descricao = new TextArea("Descrição");
-        descricao.setValue(produto.getDescription());
-
-        NumberField preco = new NumberField("Preço");
-        preco.setValue(produto.getPrice().doubleValue());
-        preco.setMin(0);
-        preco.setStep(0.01);
-
-        TextField categoria = new TextField("Categoria");
-        categoria.setValue(produto.getCategory());
-
-        NumberField estoque = new NumberField("Estoque");
-        estoque.setValue(produto.getStock().doubleValue());
-        estoque.setMin(0);
-        estoque.setStep(1);
-
-        // Botão para salvar as alterações
-        Button salvar = new Button("Salvar alterações", evento -> {
-
-            // Verifica se todos os campos foram preenchidos
-            if (nome.isEmpty()
-                    || descricao.isEmpty()
-                    || categoria.isEmpty()
-                    || preco.getValue() == null
-                    || estoque.getValue() == null) {
-
-                Notification.show("Preencha todos os campos!");
-                return;
-            }
-
-            // Verifica se o preço e o estoque são válidos
-            if (preco.getValue() < 0
-                    || estoque.getValue() < 0
-                    || estoque.getValue() % 1 != 0) {
-
-                Notification.show("Verifique o preço e o estoque.");
-                return;
-            }
-
-            try {
-                // Atualiza os dados do produto selecionado
-                produto.setName(nome.getValue());
-                produto.setDescription(descricao.getValue());
-                produto.setPrice(BigDecimal.valueOf(preco.getValue()));
-                produto.setCategory(categoria.getValue());
-                produto.setStock(estoque.getValue().intValue());
-
-                // Salva as alterações no banco de dados
-                productService.update(produto);
-
-                // Atualiza a tabela
-                atualizarCatalogo();
-
-                // Fecha a janela
-                dialog.close();
-
-                Notification.show("Produto atualizado com sucesso!");
-
-            } catch (Exception erro) {
-                Notification.show("Erro ao atualizar o produto.");
-                erro.printStackTrace();
-            }
-        });
-
-        // Botão para cancelar a edição
-        Button cancelar = new Button("Cancelar", evento -> dialog.close());
-
-        // Organiza os botões
-        HorizontalLayout botoes = new HorizontalLayout(salvar, cancelar);
-
-        // Organiza os campos da janela
-        VerticalLayout formulario = new VerticalLayout(
-                nome, descricao, preco, categoria, estoque, botoes
+        Paragraph descricao = new Paragraph(
+                "Medicamentos, vitaminas e cuidado pessoal "
+                        + "com compra simples, segura e entrega rápida."
         );
 
-        formulario.setWidth("400px");
-        formulario.setMaxWidth("100%");
+        Button verProdutos = new Button(
+                "Ver produtos",
+                VaadinIcon.ARROW_RIGHT.create(),
+                e -> rolarAteProdutos()
+        );
+        verProdutos.setIconAfterText(true);
+        verProdutos.addClassName("ph-primary-button");
 
-        dialog.add(formulario);
-        dialog.open();
+        Div conteudo = new Div(selo, titulo, descricao, verProdutos);
+        conteudo.addClassName("ph-banner-content");
+
+        Image imagem = new Image(
+                IMAGEM_BANNER,
+                "Profissional de saúde utilizando o celular"
+        );
+        imagem.addClassName("ph-banner-image");
+
+        Div banner = new Div(conteudo, imagem);
+        banner.addClassName("ph-banner");
+
+        return banner;
+    }
+
+    private Component criarDestaques() {
+        Div destaques = new Div(
+                criarDestaque(VaadinIcon.TRUCK, "Entrega rápida", "Receba no mesmo dia"),
+                criarDestaque(VaadinIcon.LOCK, "Compra segura", "Seus dados protegidos"),
+                criarDestaque(VaadinIcon.CHECK_CIRCLE, "Produtos confiáveis", "Procedência garantida")
+        );
+        destaques.addClassName("ph-highlights");
+
+        return destaques;
+    }
+
+    private Component criarDestaque(VaadinIcon icone, String titulo, String texto) {
+        Div iconeBox = new Div(icone.create());
+        iconeBox.addClassName("ph-highlight-icon");
+
+        Span tituloSpan = new Span(titulo);
+        tituloSpan.addClassName("ph-highlight-title");
+
+        Span textoSpan = new Span(texto);
+        textoSpan.addClassName("ph-highlight-text");
+
+        Div descricao = new Div(tituloSpan, textoSpan);
+
+        Div destaque = new Div(iconeBox, descricao);
+        destaque.addClassName("ph-highlight");
+
+        return destaque;
+    }
+
+    private Component criarTituloCatalogo() {
+        Span sobretitulo = new Span("Nossa seleção");
+        sobretitulo.addClassName("ph-eyebrow");
+
+        Div textos = new Div(sobretitulo, new H2("Encontre o que precisa"));
+
+        Div titulo = new Div(textos);
+        titulo.addClassName("catalog-heading");
+
+        // O botão de cadastro só aparece para administradores
+        if (SessaoUsuario.isAdmin()) {
+            Button cadastrar = new Button(
+                    "Cadastrar produto",
+                    VaadinIcon.PLUS.create(),
+                    e -> getUI().ifPresent(ui -> ui.navigate("cadastro-produto"))
+            );
+            cadastrar.addClassName("ph-secondary-button");
+            titulo.add(cadastrar);
+        }
+
+        return titulo;
+    }
+
+    private Component criarBarraDeFerramentas() {
+        busca.setPlaceholder("Buscar produtos...");
+        busca.setClearButtonVisible(true);
+        busca.addClassName("catalog-search");
+        busca.setValueChangeMode(ValueChangeMode.EAGER);
+        busca.addValueChangeListener(event -> atualizarCatalogo());
+
+        Div barra = new Div(categoryNavigation, busca);
+        barra.addClassName("catalog-toolbar");
+
+        return barra;
+    }
+
+    // ------------------------------------------------------------------
+    // Categorias
+    // ------------------------------------------------------------------
+
+    private void montarNavegacaoCategorias() {
+        categoryNavigation.removeAll();
+
+        categoryNavigation.add(criarAbaCategoria("Todas", null));
+
+        for (Category category : Category.values()) {
+            categoryNavigation.add(criarAbaCategoria(category.getLabel(), category));
+        }
+    }
+
+    private Button criarAbaCategoria(String texto, Category category) {
+        Button aba = new Button(texto, e -> selecionarCategoria(category));
+
+        aba.addClassName(
+                category == categoriaSelecionada
+                        ? "category-tab-active"
+                        : "category-tab"
+        );
+
+        return aba;
+    }
+
+    private void selecionarCategoria(Category category) {
+        categoriaSelecionada = category;
+
+        montarNavegacaoCategorias();
+        atualizarCatalogo();
+    }
+
+    // ------------------------------------------------------------------
+    // Lista de produtos
+    // ------------------------------------------------------------------
+
+    private void atualizarCatalogo() {
+        cards.removeAll();
+
+        String termo = busca.getValue() == null
+                ? ""
+                : busca.getValue().trim().toLowerCase();
+
+        for (Product product : productService.findAll()) {
+            if (passaNoFiltro(product, termo)) {
+                cards.add(criarCard(product));
+            }
+        }
+
+        if (cards.getChildren().findAny().isEmpty()) {
+            Paragraph vazio = new Paragraph("Nenhum produto encontrado.");
+            vazio.addClassName("product-empty");
+            cards.add(vazio);
+        }
+    }
+
+    private boolean passaNoFiltro(Product product, String termo) {
+        boolean categoriaOk = categoriaSelecionada == null
+                || product.getCategory() == categoriaSelecionada;
+
+        boolean termoOk = contem(product.getName(), termo)
+                || contem(product.getDescription(), termo);
+
+        return categoriaOk && termoOk;
+    }
+
+    private boolean contem(String texto, String termo) {
+        String base = texto == null ? "" : texto.toLowerCase();
+        return base.contains(termo);
+    }
+
+    private Component criarCard(Product product) {
+        Span categoria = new Span(product.getCategory().getLabel());
+        categoria.addClassName("product-category");
+
+        Paragraph descricao = new Paragraph(product.getDescription());
+        descricao.addClassName("product-description");
+
+        H3 preco = new H3(Moeda.formatar(product.getPrice()));
+        preco.addClassName("product-price");
+
+        Span estoque = new Span("Estoque: " + product.getStock());
+        estoque.addClassName("product-stock");
+
+        Div corpo = new Div(
+                categoria,
+                new H3(product.getName()),
+                descricao,
+                preco,
+                estoque,
+                criarAcoes(product)
+        );
+        corpo.addClassName("product-card-body");
+
+        Div card = new Div(criarImagemProduto(product), corpo);
+        card.addClassName("product-card");
+
+        return card;
+    }
+
+    private Component criarImagemProduto(Product product) {
+        boolean temImagem = product.getImage() != null
+                && !product.getImage().isBlank();
+
+        if (temImagem) {
+            Image imagem = new Image(product.getImage(), product.getName());
+            imagem.addClassName("product-image");
+            return imagem;
+        }
+
+        Div placeholder = new Div(new Span("✚"));
+        placeholder.addClassName("product-image-placeholder");
+        return placeholder;
+    }
+
+    private Component criarAcoes(Product product) {
+        boolean temEstoque = product.getStock() != null && product.getStock() > 0;
+
+        Button adicionar = new Button(
+                "Adicionar ao carrinho",
+                VaadinIcon.CART.create(),
+                e -> adicionarAoCarrinho(product)
+        );
+        adicionar.addClassName("ph-primary-button");
+        adicionar.setEnabled(temEstoque);
+
+        Div acoes = new Div(adicionar);
+        acoes.addClassName("product-actions");
+
+        // Edição disponível somente para administradores
+        if (SessaoUsuario.isAdmin()) {
+            Button editar = new Button("Editar", e -> abrirEdicao(product));
+            editar.addClassName("ph-secondary-button");
+            acoes.add(editar);
+        }
+
+        return acoes;
+    }
+
+    // ------------------------------------------------------------------
+    // Ações
+    // ------------------------------------------------------------------
+
+    private void adicionarAoCarrinho(Product product) {
+        if (product.getStock() == null || product.getStock() <= 0) {
+            Notification.show("Produto sem estoque.");
+            return;
+        }
+
+        CarrinhoService.add(product);
+        Notification.show("Produto adicionado ao carrinho.");
+    }
+
+    private void abrirEdicao(Product product) {
+        new EditarProdutoDialog(product, productService, this::atualizarCatalogo).open();
+    }
+
+    private void rolarAteProdutos() {
+        cards.getElement().executeJs(
+                "this.scrollIntoView({behavior: 'smooth', block: 'start'})"
+        );
     }
 }

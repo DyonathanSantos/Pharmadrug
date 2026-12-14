@@ -40,3 +40,11 @@ SELECT 'Shampoo', 'Shampoo para uso diário', 16.90, 'Higiene', 25, NULL
 INSERT INTO produto (nome, descricao, preco, categoria, estoque, imagem)
 SELECT 'Álcool em Gel', 'Álcool em gel para higienização das mãos', 8.50, 'Higiene', 40, NULL
     WHERE NOT EXISTS (SELECT 1 FROM produto WHERE nome = 'Álcool em Gel');
+
+-- Padroniza categorias antigas para os nomes do Enum Category.
+UPDATE produto SET categoria = 'MEDICAMENTOS' WHERE lower(trim(categoria)) = lower('Medicamentos');
+UPDATE produto SET categoria = 'VITAMINAS' WHERE lower(trim(categoria)) = lower('Vitaminas');
+UPDATE produto SET categoria = 'DERMOCOSMETICOS' WHERE lower(trim(categoria)) IN (lower('Dermocosméticos'), lower('Dermocosmeticos'));
+UPDATE produto SET categoria = 'CUIDADOS' WHERE lower(trim(categoria)) IN (lower('Cuidados'), lower('Cuidados com a pele'));
+UPDATE produto SET categoria = 'HIGIENE' WHERE lower(trim(categoria)) = lower('Higiene');
+UPDATE produto SET categoria = 'SUPLEMENTOS' WHERE lower(trim(categoria)) = lower('Suplementos');

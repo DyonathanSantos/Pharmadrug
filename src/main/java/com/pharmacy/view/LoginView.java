@@ -16,10 +16,12 @@ import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.router.RouteAlias;
 
 import java.util.Optional;
 
-@Route("login")
+@Route("")
+@RouteAlias("Login")
 @PageTitle("Login | Pharmacy")
 public class LoginView extends VerticalLayout {
 

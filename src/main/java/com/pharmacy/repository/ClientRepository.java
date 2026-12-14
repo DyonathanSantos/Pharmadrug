@@ -13,6 +13,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 
 @Repository
 public class ClientRepository {
@@ -108,6 +110,34 @@ public class ClientRepository {
             statement.executeUpdate();
         } catch (Exception e) {
             throw new RuntimeException("Erro ao atualizar cargo do cliente.", e);
+        }
+    }
+
+
+    public List<Client> findAll() {
+        String sql = """
+                SELECT id, nome, email, senha_hash, cargo
+                FROM cliente
+                ORDER BY nome
+                """;
+        List<Client> clients = new ArrayList<>();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                Client client = new Client();
+                client.setId(resultSet.getInt("id"));
+                client.setName(resultSet.getString("nome"));
+                client.setEmail(resultSet.getString("email"));
+                client.setPasswordHash(resultSet.getString("senha_hash"));
+                String cargo = resultSet.getString("cargo");
+                client.setCargo(cargo == null || cargo.isBlank()
+                        ? Role.CLIENTE : Role.valueOf(cargo));
+                clients.add(client);
+            }
+            return clients;
+        } catch (Exception e) {
+            throw new RuntimeException("Erro ao listar clientes.", e);
         }
     }
 

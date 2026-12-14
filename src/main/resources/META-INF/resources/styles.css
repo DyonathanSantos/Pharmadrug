@@ -1,1 +1,771 @@
-/* Add your styles here */
+/* =====================================================================
+   PHARMACY - ESTILOS GLOBAIS
+   Único arquivo de CSS do projeto (carregado via @StyleSheet em Application)
+   Sumário:
+     1. Variáveis e base
+     2. Layout (página, container, cabeçalho)
+     3. Botões
+     4. Banner e destaques
+     5. Catálogo (título, categorias, busca, cards)
+     6. Perfil
+     7. Carrinho e formulários
+     8. Responsividade
+   ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   1. VARIÁVEIS E BASE
+   --------------------------------------------------------------------- */
+
+:root {
+    --ph-green: #719889;
+    --ph-green-dark: #527d6e;
+    --ph-green-light: #e9f4f1;
+    --ph-text: #304b45;
+    --ph-muted: #829b94;
+    --ph-border: #e1ebe7;
+    --ph-bg: #f7fbf9;
+    --ph-radius-card: 18px;
+
+    /* Faz os componentes do tema Aura usarem a cor da marca */
+    --aura-accent-color-light: var(--ph-green);
+    --aura-accent-color-dark: var(--ph-green);
+}
+
+body {
+    margin: 0;
+    background: var(--ph-bg);
+    color: var(--ph-text);
+}
+
+h1, h2, h3 {
+    color: var(--ph-text);
+}
+
+
+/* ---------------------------------------------------------------------
+   2. LAYOUT: PÁGINA, CONTAINER E CABEÇALHO
+   --------------------------------------------------------------------- */
+
+.ph-page {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 100vh;
+    background: var(--ph-bg);
+}
+
+/* Todo o conteúdo fica centralizado com a mesma largura do cabeçalho */
+.ph-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 40px 64px;
+}
+
+.ph-header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--ph-border);
+}
+
+.ph-header-inner {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px 40px;
+}
+
+.ph-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.ph-logo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--ph-green);
+    color: #ffffff;
+}
+
+.ph-logo-icon vaadin-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.ph-logo-text {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ph-text);
+}
+
+.ph-header-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+/* ---------------------------------------------------------------------
+   3. BOTÕES
+   Usa as variáveis do Vaadin 25 e também estiliza o próprio elemento,
+   para funcionar mesmo que o tema mude.
+   --------------------------------------------------------------------- */
+
+/* Padrão: botão verde (principal) */
+vaadin-button {
+    --vaadin-button-background: var(--ph-green);
+    --vaadin-button-text-color: #ffffff;
+    --vaadin-button-border-color: var(--ph-green);
+    --vaadin-button-border-radius: 999px;
+    --vaadin-button-font-weight: 600;
+
+    background: var(--ph-green);
+    color: #ffffff;
+    border: 1px solid var(--ph-green);
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                color 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+vaadin-button:not([disabled]):hover {
+    --vaadin-button-background: var(--ph-green-dark);
+    --vaadin-button-border-color: var(--ph-green-dark);
+
+    background: var(--ph-green-dark);
+    border-color: var(--ph-green-dark);
+    box-shadow: 0 4px 10px rgba(82, 125, 110, 0.25);
+}
+
+vaadin-button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Secundário: fundo branco com borda verde */
+vaadin-button.ph-secondary-button {
+    --vaadin-button-background: #ffffff;
+    --vaadin-button-text-color: var(--ph-green-dark);
+    --vaadin-button-border-color: var(--ph-border);
+
+    background: #ffffff;
+    color: var(--ph-green-dark);
+    border-color: var(--ph-border);
+}
+
+vaadin-button.ph-secondary-button:not([disabled]):hover {
+    --vaadin-button-background: var(--ph-green-light);
+    --vaadin-button-border-color: var(--ph-green);
+
+    background: var(--ph-green-light);
+    border-color: var(--ph-green);
+    box-shadow: none;
+}
+
+/* Fantasma: sem fundo (links do cabeçalho) */
+vaadin-button.ph-ghost-button {
+    --vaadin-button-background: transparent;
+    --vaadin-button-text-color: var(--ph-text);
+    --vaadin-button-border-color: transparent;
+
+    background: transparent;
+    color: var(--ph-text);
+    border-color: transparent;
+}
+
+vaadin-button.ph-ghost-button:not([disabled]):hover {
+    --vaadin-button-background: var(--ph-green-light);
+    --vaadin-button-border-color: transparent;
+
+    background: var(--ph-green-light);
+    border-color: transparent;
+    box-shadow: none;
+}
+
+/* Abas de categoria */
+vaadin-button.category-tab {
+    --vaadin-button-background: #ffffff;
+    --vaadin-button-text-color: var(--ph-text);
+    --vaadin-button-border-color: var(--ph-border);
+
+    background: #ffffff;
+    color: var(--ph-text);
+    border-color: var(--ph-border);
+}
+
+vaadin-button.category-tab:not([disabled]):hover {
+    --vaadin-button-background: var(--ph-green-light);
+    --vaadin-button-border-color: var(--ph-green);
+
+    background: var(--ph-green-light);
+    border-color: var(--ph-green);
+    box-shadow: none;
+}
+
+vaadin-button.category-tab-active {
+    --vaadin-button-background: var(--ph-green);
+    --vaadin-button-text-color: #ffffff;
+    --vaadin-button-border-color: var(--ph-green);
+
+    background: var(--ph-green);
+    color: #ffffff;
+    border-color: var(--ph-green);
+}
+
+/* Itens do menu lateral do perfil */
+vaadin-button.profile-nav-item,
+vaadin-button.profile-nav-item-active {
+    justify-content: flex-start;
+    width: 100%;
+    border-radius: 12px;
+}
+
+vaadin-button.profile-nav-item {
+    --vaadin-button-background: transparent;
+    --vaadin-button-text-color: var(--ph-text);
+    --vaadin-button-border-color: transparent;
+
+    background: transparent;
+    color: var(--ph-text);
+    border-color: transparent;
+}
+
+vaadin-button.profile-nav-item:not([disabled]):hover {
+    --vaadin-button-background: var(--ph-green-light);
+    --vaadin-button-border-color: transparent;
+
+    background: var(--ph-green-light);
+    border-color: transparent;
+    box-shadow: none;
+}
+
+vaadin-button.profile-nav-item-active {
+    --vaadin-button-background: var(--ph-green-light);
+    --vaadin-button-text-color: var(--ph-green-dark);
+    --vaadin-button-border-color: transparent;
+
+    background: var(--ph-green-light);
+    color: var(--ph-green-dark);
+    border-color: transparent;
+}
+
+
+/* ---------------------------------------------------------------------
+   4. BANNER E DESTAQUES
+   --------------------------------------------------------------------- */
+
+.ph-banner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 340px;
+    overflow: hidden;
+    border-radius: 28px;
+    background: linear-gradient(135deg, #e3f1ec 0%, #f0f8f5 100%);
+}
+
+.ph-banner-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    padding: 44px 48px;
+}
+
+.ph-banner-content h1 {
+    max-width: 460px;
+    margin: 0;
+    font-size: clamp(30px, 3.4vw, 46px);
+    line-height: 1.15;
+}
+
+.ph-banner-content p {
+    max-width: 430px;
+    margin: 0;
+    color: var(--ph-muted);
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.ph-banner-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 340px;
+    object-fit: cover;
+    object-position: center top;
+
+    /* Esmaece a foto na direção do texto, como no design */
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 38%);
+}
+
+.ph-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--ph-green-dark);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.ph-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0 48px;
+}
+
+.ph-highlight {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    background: #ffffff;
+    border: 1px solid var(--ph-border);
+    border-radius: 16px;
+}
+
+.ph-highlight-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--ph-green-light);
+    color: var(--ph-green);
+}
+
+.ph-highlight-icon vaadin-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.ph-highlight-title {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.ph-highlight-text {
+    display: block;
+    color: var(--ph-muted);
+    font-size: 12px;
+}
+
+
+/* ---------------------------------------------------------------------
+   5. CATÁLOGO
+   --------------------------------------------------------------------- */
+
+.catalog-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ph-eyebrow {
+    display: block;
+    color: var(--ph-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.catalog-heading h2 {
+    margin: 4px 0 0;
+    font-size: 28px;
+}
+
+.catalog-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+.category-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.catalog-search {
+    flex: 0 1 360px;
+    min-width: 220px;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.product-empty {
+    grid-column: 1 / -1;
+    padding: 40px 0;
+    color: var(--ph-muted);
+    text-align: center;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--ph-border);
+    border-radius: var(--ph-radius-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(48, 75, 69, 0.09);
+}
+
+.product-image {
+    display: block;
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    background: var(--ph-green-light);
+}
+
+.product-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 180px;
+    background: var(--ph-green-light);
+    color: var(--ph-green);
+    font-size: 42px;
+}
+
+.product-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+}
+
+.product-card-body h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.product-category {
+    color: var(--ph-green);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.product-description,
+.product-stock {
+    margin: 0;
+    color: var(--ph-muted);
+    font-size: 13px;
+}
+
+.product-price {
+    margin-top: 4px;
+    font-size: 20px;
+}
+
+/* Empurra os botões para o rodapé do card, alinhando todos os cards */
+.product-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.product-actions vaadin-button {
+    width: 100%;
+}
+
+
+/* ---------------------------------------------------------------------
+   6. PERFIL
+   --------------------------------------------------------------------- */
+
+.profile-heading {
+    margin-bottom: 24px;
+}
+
+.profile-heading h1 {
+    margin: 4px 0 0;
+    font-size: 32px;
+}
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.profile-card {
+    box-sizing: border-box;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid var(--ph-border);
+    border-radius: 20px;
+}
+
+.profile-user {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 20px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--ph-border);
+}
+
+.profile-avatar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--ph-green-light);
+    color: var(--ph-green-dark);
+    font-weight: 700;
+}
+
+.profile-user-name {
+    display: block;
+    font-weight: 700;
+}
+
+.profile-user-role {
+    display: block;
+    color: var(--ph-muted);
+    font-size: 13px;
+}
+
+.profile-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.profile-panel-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.profile-panel-header p {
+    margin: 4px 0 24px;
+    color: var(--ph-muted);
+    font-size: 14px;
+}
+
+.profile-section-title {
+    margin: 28px 0 12px;
+    font-size: 15px;
+}
+
+.profile-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.profile-fields > * {
+    width: 100%;
+}
+
+.profile-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+}
+
+.profile-admin {
+    margin-top: 24px;
+}
+
+
+/* ---------------------------------------------------------------------
+   7. CARRINHO E FORMULÁRIOS
+   --------------------------------------------------------------------- */
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.page-heading h1 {
+    margin: 0;
+}
+
+.form-panel {
+    box-sizing: border-box;
+    width: min(720px, 100%);
+    margin: 0 auto;
+    padding: clamp(22px, 4vw, 38px);
+    background: #ffffff;
+    border: 1px solid var(--ph-border);
+    border-radius: 22px;
+}
+
+.form-panel vaadin-text-field,
+.form-panel vaadin-text-area,
+.form-panel vaadin-number-field,
+.form-panel vaadin-select {
+    width: 100%;
+}
+
+.form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.cart-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.cart-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 22px;
+    background: #ffffff;
+    border: 1px solid var(--ph-border);
+    border-radius: 16px;
+}
+
+.cart-row h3 {
+    margin: 0;
+}
+
+.cart-row-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.cart-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.cart-summary h3 {
+    margin: 0;
+}
+
+
+/* ---------------------------------------------------------------------
+   8. RESPONSIVIDADE
+   --------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .ph-highlights {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .ph-container {
+        padding: 20px 16px 40px;
+    }
+
+    .ph-header-inner {
+        padding: 12px 16px;
+    }
+
+    .ph-banner {
+        grid-template-columns: 1fr;
+    }
+
+    .ph-banner-content {
+        padding: 28px 24px;
+    }
+
+    .ph-banner-image {
+        min-height: 200px;
+        height: 220px;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 35%);
+    }
+
+    .catalog-search {
+        flex-basis: 100%;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+        gap: 12px;
+    }
+
+    .profile-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

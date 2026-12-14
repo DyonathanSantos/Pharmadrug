@@ -12,7 +12,7 @@ public class Product {
     private String name;
     private String description;
     private BigDecimal price;
-    private String category;
+    private Category category;
     private Integer stock;
     private String image;
 
@@ -21,7 +21,7 @@ public class Product {
     }
 
 //Constructor
-    public Product(String name, String description, BigDecimal price, String category, Integer stock, String image){
+    public Product(String name, String description, BigDecimal price, Category category, Integer stock, String image){
         this.name = name;
         this.description = description;
         this.price = price;
@@ -45,7 +45,7 @@ public class Product {
         return price;
     }
 
-    public String getCategory() {return category;}
+    public Category getCategory() {return category;}
 
     public Integer getStock() {return stock;}
 
@@ -68,7 +68,7 @@ public class Product {
         this.price = price;
     }
 
-    public void setCategory (String category) {
+    public void setCategory (Category category) {
         this.category = category;
     }
 

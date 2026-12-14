@@ -6,6 +6,7 @@
 package com.pharmacy.repository;
 
 import com.pharmacy.model.Product;
+import com.pharmacy.model.Category;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Connection;
@@ -47,7 +48,7 @@ public class ProductRepository {
                 product.setName(resultSet.getString("nome"));
                 product.setDescription(resultSet.getString("descricao"));
                 product.setPrice(resultSet.getBigDecimal("preco"));
-                product.setCategory(resultSet.getString("categoria"));
+                product.setCategory(Category.fromDatabase(resultSet.getString("categoria")));
                 product.setStock(resultSet.getInt("estoque"));
                 product.setImage(resultSet.getString("imagem"));
 
@@ -76,7 +77,7 @@ public class ProductRepository {
             statement.setString(1, product.getName());
             statement.setString(2, product.getDescription());
             statement.setBigDecimal(3, product.getPrice());
-            statement.setString(4, product.getCategory());
+            statement.setString(4, product.getCategory().name());
             statement.setInt(5, product.getStock());
             statement.setString(6, product.getImage());
 
@@ -115,7 +116,7 @@ public class ProductRepository {
             statement.setString(1, product.getName());
             statement.setString(2, product.getDescription());
             statement.setBigDecimal(3, product.getPrice());
-            statement.setString(4, product.getCategory());
+            statement.setString(4, product.getCategory().name());
             statement.setInt(5, product.getStock());
             statement.setString(6, product.getImage());
             statement.setInt(7, product.getId());

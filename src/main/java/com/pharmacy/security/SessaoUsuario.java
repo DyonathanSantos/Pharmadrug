@@ -5,6 +5,7 @@
 package com.pharmacy.security;
 
 import com.pharmacy.model.Client;
+import com.pharmacy.view.LoginView;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.server.VaadinSession;
 
@@ -38,6 +39,7 @@ public final class SessaoUsuario {
         if (session != null) {
             session.setAttribute(Client.class, null);
         }
-        UI.getCurrent().getPage().setLocation("login");
+        //ao sair retorna para a página de login
+        UI.getCurrent().navigate(LoginView.class);
     }
 }
